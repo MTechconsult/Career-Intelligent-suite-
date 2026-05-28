@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Career Intelligence Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0f0e0d;
+    --paper: #faf8f4;
+    --cream: #f3ede3;
+    --gold: #b8963e;
+    --gold-light: #d4aa57;
+    --gold-pale: #f0e4c4;
+    --muted: #7a7060;
+    --rule: #ddd5c4;
+    --accent: #1a3a4a;
+    --accent-soft: #e8f0f4;
+    --chapter-bg: #1a1510;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.75;
+  }
+
+  /* ── SIDEBAR NAV ─────────────────────────────────────────── */
+  #sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: 280px; height: 100vh;
+    background: var(--chapter-bg);
+    overflow-y: auto;
+    z-index: 100;
+    padding: 32px 0 40px;
+    transform: translateX(-100%);
+    transition: transform .35s cubic-bezier(.4,0,.2,1);
+  }
+  #sidebar.open { transform: translateX(0); }
+
+  #sidebar-logo {
+    padding: 0 28px 28px;
+    border-bottom: 1px solid #2e2820;
+    margin-bottom: 20px;
+  }
+  #sidebar-logo span {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    color: var(--gold);
+    font-size: 13px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+  #sidebar-logo strong {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+
+  #sidebar nav a {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 9px 28px;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #9e9484;
+    transition: color .2s, background .2s;
+    letter-spacing: .01em;
+  }
+  #sidebar nav a:hover { color: var(--gold-light); background: rgba(184,150,62,.06); }
+  #sidebar nav a .ch-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: #4a4034;
+    min-width: 22px;
+    transition: color .2s;
+  }
+  #sidebar nav a:hover .ch-num { color: var(--gold); }
+  #sidebar nav a.active { color: var(--gold-light); background: rgba(184,150,62,.1); }
+  #sidebar nav a.active .ch-num { color: var(--gold); }
+
+  /* ── TOGGLE BUTTON ────────────────────────────────────────── */
+  #nav-toggle {
+    position: fixed;
+    top: 20px; left: 20px;
+    z-index: 200;
+    width: 44px; height: 44px;
+    background: var(--chapter-bg);
+    border: 1px solid #2e2820;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background .2s;
+  }
+  #nav-toggle:hover { background: #2a231a; }
+  #nav-toggle span {
+    display: block;
+    width: 18px; height: 1.5px;
+    background: var(--gold);
+    transition: all .3s;
+  }
+  #nav-toggle.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+  #nav-toggle.open span:nth-child(2) { opacity: 0; }
+  #nav-toggle.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+  /* ── OVERLAY ──────────────────────────────────────────────── */
+  #overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 90;
+    opacity: 0; pointer-events: none;
+    transition: opacity .35s;
+  }
+  #overlay.visible { opacity: 1; pointer-events: all; }
+
+  /* ── MAIN CONTENT ─────────────────────────────────────────── */
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 40px 100px;
+  }
+
+  @media (max-width: 640px) {
+    main { padding: 0 20px 80px; }
+  }
+
+  /* ── COVER ────────────────────────────────────────────────── */
+  #cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 20px;
+    position: relative;
+    background: var(--chapter-bg);
+    margin: 0 -40px;
+    overflow: hidden;
+  }
+
+  #cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 30%, rgba(184,150,62,.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 80% 70%, rgba(26,58,74,.4) 0%, transparent 60%);
+  }
+
+  #cover-inner { position: relative; z-index: 1; max-width: 600px; }
+
+  .cover-eyebrow {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(184,150,62,.35);
+    padding: 6px 18px;
+    border-radius: 2px;
+    margin-bottom: 36px;
+    animation: fadeUp .8s .1s both;
+  }
+
+  #cover h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 7vw, 72px);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.1;
+    letter-spacing: -.01em;
+    margin-bottom: 10px;
+    animation: fadeUp .8s .2s both;
+  }
+  #cover h1 em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .cover-rule {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 28px auto;
+    animation: fadeUp .8s .3s both;
+  }
+
+  .cover-subtitle {
+    font-size: 15.5px;
+    color: #b0a898;
+    line-height: 1.7;
+    max-width: 480px;
+    margin: 0 auto 44px;
+    animation: fadeUp .8s .4s both;
+  }
+
+  .cover-meta {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp .8s .5s both;
+  }
+  .cover-meta-item {
+    text-align: center;
+  }
+  .cover-meta-item .val {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+  .cover-meta-item .lbl {
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #6a6055;
+    margin-top: 2px;
+  }
+
+  .cover-scroll-hint {
+    position: absolute;
+    bottom: 32px; left: 50%; transform: translateX(-50%);
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #4a4034;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .cover-scroll-hint::after {
+    content: '';
+    display: block;
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+  }
+
+  /* ── TRUST STATEMENT ──────────────────────────────────────── */
+  #trust {
+    padding: 72px 0 60px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .trust-card {
+    background: var(--cream);
+    border-left: 3px solid var(--gold);
+    padding: 36px 40px;
+    border-radius: 0 4px 4px 0;
+  }
+  .trust-card p {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    line-height: 1.75;
+  }
+  .trust-card p:last-child { margin-bottom: 0; }
+  .trust-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  /* ── TOC ──────────────────────────────────────────────────── */
+  #toc {
+    padding: 72px 0 64px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .section-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 48px;
+  }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  @media (max-width: 580px) { .toc-grid { grid-template-columns: 1fr; } }
+
+  .toc-item {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 14px 20px;
+    background: var(--paper);
+    text-decoration: none;
+    transition: background .2s, color .2s;
+    border: 1px solid transparent;
+  }
+  .toc-item:hover {
+    background: var(--cream);
+    border-color: var(--rule);
+  }
+  .toc-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    min-width: 24px;
+  }
+  .toc-text {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .toc-item:hover .toc-text { color: var(--gold); }
+
+  /* ── CHAPTER ──────────────────────────────────────────────── */
+  .chapter {
+    padding: 80px 0 60px;
+    border-bottom: 1px solid var(--rule);
+    animation: none;
+  }
+
+  .chapter-header {
+    margin-bottom: 48px;
+  }
+
+  .chapter-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .chapter-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+    position: relative;
+    padding-bottom: 24px;
+  }
+  .chapter-title::after {
+    content: '';
+    display: block;
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 48px; height: 2px;
+    background: var(--gold);
+  }
+
+  .chapter-body p {
+    font-size: 15.5px;
+    line-height: 1.85;
+    color: #2a2520;
+    margin-bottom: 18px;
+  }
+  .chapter-body p strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* Large drop cap for first paragraph */
+  .chapter-body > p:first-child::first-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 4em;
+    font-weight: 900;
+    float: left;
+    line-height: .8;
+    margin: 6px 10px -4px 0;
+    color: var(--gold);
+  }
+
+  /* Subheadings within chapters */
+  .chapter-body h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 36px 0 16px;
+    padding-left: 14px;
+    border-left: 2px solid var(--gold);
+  }
+
+  /* Lists */
+  .chapter-body ul, .chapter-body ol {
+    margin: 20px 0 24px 20px;
+  }
+  .chapter-body li {
+    font-size: 15px;
+    line-height: 1.75;
+    color: #2a2520;
+    margin-bottom: 8px;
+    padding-left: 6px;
+  }
+  .chapter-body ul li::marker { color: var(--gold); font-size: 1.2em; }
+  .chapter-body ol li::marker {
+    font-family: 'DM Mono', monospace;
+    color: var(--gold);
+    font-size: .85em;
+    font-weight: 500;
+  }
+
+  /* Numbered points inside chapters */
+  .insight-list {
+    list-style: none;
+    margin: 24px 0;
+    padding: 0;
+  }
+  .insight-list li {
+    display: flex;
+    gap: 18px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--rule);
+    margin: 0;
+    padding-left: 0;
+  }
+  .insight-list li:first-child { border-top: 1px solid var(--rule); }
+  .insight-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    min-width: 22px;
+    margin-top: 3px;
+  }
+  .insight-content strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .insight-content span {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* Callout / highlight box */
+  .callout {
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--gold);
+    padding: 28px 32px;
+    margin: 32px 0;
+    border-radius: 0 0 4px 4px;
+  }
+  .callout p {
+    font-size: 14.5px !important;
+    margin-bottom: 0 !important;
+    color: var(--muted) !important;
+  }
+  .callout p:not(:last-child) { margin-bottom: 10px !important; }
+
+  /* Example box */
+  .example-box {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding: 24px 28px;
+    margin: 28px 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .example-box .ex-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 12px;
+  }
+  .example-box .weak, .example-box .strong-ex {
+    font-size: 14px;
+    padding: 10px 14px;
+    border-radius: 3px;
+    margin-bottom: 8px;
+  }
+  .example-box .weak {
+    background: rgba(200,50,50,.06);
+    border-left: 2px solid rgba(200,50,50,.3);
+    color: #7a3030;
+    text-decoration: line-through;
+    text-decoration-color: rgba(200,50,50,.4);
+  }
+  .example-box .strong-ex {
+    background: rgba(26,74,50,.07);
+    border-left: 2px solid rgba(26,74,50,.3);
+    color: #1a3a28;
+  }
+
+  /* Skills / Tags */
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0;
+  }
+  .tag {
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    color: var(--muted);
+    background: var(--cream);
+  }
+
+  /* Two-col list */
+  .two-col-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    margin: 20px 0;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  @media (max-width: 540px) { .two-col-list { grid-template-columns: 1fr; } }
+  .two-col-list li {
+    list-style: none;
+    padding: 12px 18px;
+    font-size: 14px;
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    margin: 0;
+    color: var(--ink);
+  }
+  .two-col-list li::before {
+    content: '→ ';
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .two-col-list li:nth-child(even) { border-right: none; }
+
+  /* Principle cards */
+  .principle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 28px 0;
+  }
+  @media (max-width: 540px) { .principle-grid { grid-template-columns: 1fr; } }
+  .principle-card {
+    padding: 22px 24px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--paper);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .principle-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 4px 20px rgba(184,150,62,.08);
+  }
+  .principle-card strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .principle-card span {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Quote / pullquote */
+  .pullquote {
+    margin: 40px -20px;
+    padding: 32px 40px;
+    background: var(--chapter-bg);
+    text-align: center;
+  }
+  .pullquote p {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 3vw, 24px);
+    font-style: italic;
+    color: var(--gold-pale) !important;
+    line-height: 1.6;
+    margin: 0 !important;
+  }
+
+  /* Checklist */
+  .checklist {
+    list-style: none;
+    margin: 20px 0;
+    padding: 0;
+  }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 14.5px;
+    color: var(--ink);
+    margin: 0;
+  }
+  .checklist li::before {
+    content: '◇';
+    color: var(--gold);
+    font-size: 12px;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  /* ── BONUS SECTION ────────────────────────────────────────── */
+  #bonus {
+    padding: 80px 0 60px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* ── CLOSING ──────────────────────────────────────────────── */
+  #closing {
+    padding: 72px 0 80px;
+    text-align: center;
+  }
+  #closing .close-icon {
+    font-size: 32px;
+    margin-bottom: 24px;
+    display: block;
+    color: var(--gold);
+  }
+  #closing h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 4vw, 36px);
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 24px;
+  }
+  #closing p {
+    font-size: 15.5px;
+    line-height: 1.85;
+    color: var(--muted);
+    max-width: 560px;
+    margin: 0 auto 16px;
+  }
+  .close-badge {
+    display: inline-block;
+    margin-top: 40px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(184,150,62,.3);
+    padding: 8px 22px;
+    border-radius: 2px;
+  }
+
+  /* ── ANIMATIONS ───────────────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: .5; }
+    50% { opacity: 1; }
+  }
+
+  /* ── PRINT ────────────────────────────────────────────────── */
+  @media print {
+    #sidebar, #nav-toggle, #overlay, .cover-scroll-hint { display: none; }
+    main { max-width: 100%; padding: 0 30px; }
+    #cover { min-height: auto; margin: 0; padding: 60px 20px; }
+    .chapter, #toc, #bonus, #closing { page-break-before: always; }
+    .pullquote { margin: 30px 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Hamburger toggle -->
+<button id="nav-toggle" aria-label="Toggle navigation">
+  <span></span><span></span><span></span>
+</button>
+
+<!-- Overlay -->
+<div id="overlay"></div>
+
+<!-- Sidebar -->
+<div id="sidebar">
+  <div id="sidebar-logo">
+    <span>Eminent Media</span>
+    <strong>Career Intelligence Suite</strong>
+  </div>
+  <nav>
+    <a href="#cover" class="active"><span class="ch-num">00</span> Cover</a>
+    <a href="#toc"><span class="ch-num">—</span> Contents</a>
+    <a href="#ch1"><span class="ch-num">01</span> Introduction</a>
+    <a href="#ch2"><span class="ch-num">02</span> Modern Recruitment</a>
+    <a href="#ch3"><span class="ch-num">03</span> Why Qualified People Struggle</a>
+    <a href="#ch4"><span class="ch-num">04</span> Professional Identity</a>
+    <a href="#ch5"><span class="ch-num">05</span> CV & Resume Strategy</a>
+    <a href="#ch6"><span class="ch-num">06</span> LinkedIn Optimization</a>
+    <a href="#ch7"><span class="ch-num">07</span> Remote Jobs & Global Work</a>
+    <a href="#ch8"><span class="ch-num">08</span> High-Value Skills</a>
+    <a href="#ch9"><span class="ch-num">09</span> Professional Proof</a>
+    <a href="#ch10"><span class="ch-num">10</span> Smart Networking</a>
+    <a href="#ch11"><span class="ch-num">11</span> Strategic Applications</a>
+    <a href="#ch12"><span class="ch-num">12</span> Interview Intelligence</a>
+    <a href="#ch13"><span class="ch-num">13</span> Personal Branding</a>
+    <a href="#ch14"><span class="ch-num">14</span> Freelancing & Expansion</a>
+    <a href="#ch15"><span class="ch-num">15</span> Career Mistakes</a>
+    <a href="#ch16"><span class="ch-num">16</span> Long-Term Stability</a>
+    <a href="#ch17"><span class="ch-num">17</span> Growth Mindset</a>
+    <a href="#ch18"><span class="ch-num">18</span> Final Words</a>
+    <a href="#bonus"><span class="ch-num">✦</span> Bonus Checklist</a>
+  </nav>
+</div>
+
+<main>
+
+  <!-- COVER -->
+  <section id="cover">
+    <div id="cover-inner">
+      <span class="cover-eyebrow">Eminent Media · Professional Series</span>
+      <h1>Career <em>Intelligence</em><br>Suite</h1>
+      <div class="cover-rule"></div>
+      <p class="cover-subtitle">Master Modern Recruitment, Career Positioning &amp; Global Opportunities — a practical system for students, graduates, and professionals.</p>
+      <div class="cover-meta">
+        <div class="cover-meta-item">
+          <span class="val">18</span>
+          <span class="lbl">Chapters</span>
+        </div>
+        <div class="cover-meta-item">
+          <span class="val">100%</span>
+          <span class="lbl">Practical</span>
+        </div>
+        <div class="cover-meta-item">
+          <span class="val">∞</span>
+          <span class="lbl">Value</span>
+        </div>
+      </div>
+    </div>
+    <div class="cover-scroll-hint">Begin reading</div>
+  </section>
+
+  <!-- TRUST STATEMENT -->
+  <section id="trust">
+    <span class="section-eyebrow">Trust Statement</span>
+    <div class="trust-card">
+      <p>This ebook is not built on fake guarantees, shortcuts, or empty promises.</p>
+      <p>It is designed to provide practical guidance, career intelligence, and modern positioning strategies for individuals willing to learn, improve, and take action consistently.</p>
+      <p>The modern job market rewards individuals who understand positioning, communication, visibility, adaptability, and professional value.</p>
+      <p>This guide was created to help you simplify the process.</p>
+    </div>
+  </section>
+
+  <!-- TABLE OF CONTENTS -->
+  <section id="toc">
+    <span class="section-eyebrow">Navigation</span>
+    <h2 class="section-title">Table of Contents</h2>
+    <div class="toc-grid">
+      <a class="toc-item" href="#ch1"><span class="toc-num">01</span><span class="toc-text">Introduction to Career Intelligence</span></a>
+      <a class="toc-item" href="#ch2"><span class="toc-num">02</span><span class="toc-text">Understanding the Modern Recruitment System</span></a>
+      <a class="toc-item" href="#ch3"><span class="toc-num">03</span><span class="toc-text">Why Most Qualified People Still Struggle</span></a>
+      <a class="toc-item" href="#ch4"><span class="toc-num">04</span><span class="toc-text">Building a Global Standard Professional Identity</span></a>
+      <a class="toc-item" href="#ch5"><span class="toc-num">05</span><span class="toc-text">CV &amp; Resume Positioning Strategy</span></a>
+      <a class="toc-item" href="#ch6"><span class="toc-num">06</span><span class="toc-text">LinkedIn Optimization for Modern Recruitment</span></a>
+      <a class="toc-item" href="#ch7"><span class="toc-num">07</span><span class="toc-text">Understanding Remote Jobs &amp; Global Opportunities</span></a>
+      <a class="toc-item" href="#ch8"><span class="toc-num">08</span><span class="toc-text">Skills That Increase Employability</span></a>
+      <a class="toc-item" href="#ch9"><span class="toc-num">09</span><span class="toc-text">Building Professional Proof &amp; Credibility</span></a>
+      <a class="toc-item" href="#ch10"><span class="toc-num">10</span><span class="toc-text">Networking Without Looking Desperate</span></a>
+      <a class="toc-item" href="#ch11"><span class="toc-num">11</span><span class="toc-text">How to Apply for Jobs Strategically</span></a>
+      <a class="toc-item" href="#ch12"><span class="toc-num">12</span><span class="toc-text">Interview Intelligence &amp; Communication Mastery</span></a>
+      <a class="toc-item" href="#ch13"><span class="toc-num">13</span><span class="toc-text">Personal Branding &amp; Digital Presence</span></a>
+      <a class="toc-item" href="#ch14"><span class="toc-num">14</span><span class="toc-text">Freelancing, Remote Work &amp; Career Expansion</span></a>
+      <a class="toc-item" href="#ch15"><span class="toc-num">15</span><span class="toc-text">Common Career Mistakes That Delay Growth</span></a>
+      <a class="toc-item" href="#ch16"><span class="toc-num">16</span><span class="toc-text">Building Long-Term Career Stability</span></a>
+      <a class="toc-item" href="#ch17"><span class="toc-num">17</span><span class="toc-text">Career Growth Mindset &amp; Consistency</span></a>
+      <a class="toc-item" href="#ch18"><span class="toc-num">18</span><span class="toc-text">Final Words</span></a>
+    </div>
+  </section>
+
+  <!-- CH 1 -->
+  <section class="chapter" id="ch1">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter One</span>
+      <h2 class="chapter-title">Introduction to Career Intelligence</h2>
+    </div>
+    <div class="chapter-body">
+      <p>The world of work has changed. Recruitment is no longer based only on certificates or qualifications. Employers now evaluate communication, visibility, adaptability, online presence, problem-solving ability, and how professionally individuals position themselves.</p>
+      <p>Many talented people remain unseen because they rely only on traditional methods while the recruitment system continues evolving.</p>
+
+      <div class="pullquote"><p>"Career Intelligence is understanding how modern opportunities work and positioning yourself strategically within that system."</p></div>
+
+      <h3>What Career Intelligence Means</h3>
+      <p>It is the ability to operate effectively in a competitive, technology-driven professional environment. It covers six core capabilities:</p>
+      <ul class="checklist">
+        <li>Understand how employers think and make decisions</li>
+        <li>Present yourself professionally across multiple channels</li>
+        <li>Build genuine credibility and professional proof</li>
+        <li>Communicate value clearly and confidently</li>
+        <li>Position for opportunities locally and globally</li>
+        <li>Adapt to changing industry trends and market demands</li>
+        <li>Grow continuously in a competitive market</li>
+      </ul>
+      <p>This ebook was created to help students, fresh graduates, job seekers, and professionals move from confusion to clarity — not through hype, but through practical systems and structured guidance.</p>
+    </div>
+  </section>
+
+  <!-- CH 2 -->
+  <section class="chapter" id="ch2">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Two</span>
+      <h2 class="chapter-title">Understanding the Modern Recruitment System</h2>
+    </div>
+    <div class="chapter-body">
+      <p>Modern recruitment is heavily influenced by technology, global competition, artificial intelligence, digital platforms, and online visibility. The system has shifted dramatically in the last decade — and it continues to evolve.</p>
+      <h3>Where Employers Find Candidates Today</h3>
+      <ul class="two-col-list">
+        <li>LinkedIn</li>
+        <li>Job boards</li>
+        <li>Online portfolios</li>
+        <li>Social media presence</li>
+        <li>Professional communities</li>
+        <li>Referrals and networking</li>
+        <li>Skill-based platforms</li>
+        <li>Direct outreach</li>
+      </ul>
+      <p>This means your professional identity now exists both offline and online. Ignoring either dimension leaves opportunities on the table.</p>
+      <h3>Why Strong Candidates Still Miss Out</h3>
+      <ol class="insight-list">
+        <li><span class="insight-num">01</span><div class="insight-content"><strong>Profile lacks clarity</strong><span>Employers cannot quickly understand what you offer or why you are relevant.</span></div></li>
+        <li><span class="insight-num">02</span><div class="insight-content"><strong>Poorly structured CV</strong><span>First impressions are formed in seconds. Weak formatting kills great content.</span></div></li>
+        <li><span class="insight-num">03</span><div class="insight-content"><strong>Weak communication</strong><span>Writing, speaking, and framing ability signal professional competence.</span></div></li>
+        <li><span class="insight-num">04</span><div class="insight-content"><strong>No visible professional proof</strong><span>Claims without evidence are invisible to modern recruiters.</span></div></li>
+        <li><span class="insight-num">05</span><div class="insight-content"><strong>Unprofessional online presence</strong><span>What appears when someone searches your name matters enormously.</span></div></li>
+        <li><span class="insight-num">06</span><div class="insight-content"><strong>Random application strategy</strong><span>Scattergun applying wastes time and signals desperation rather than direction.</span></div></li>
+      </ol>
+      <div class="callout"><p>Modern recruitment rewards strategic positioning. Understanding this changes everything.</p></div>
+    </div>
+  </section>
+
+  <!-- CH 3 -->
+  <section class="chapter" id="ch3">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Three</span>
+      <h2 class="chapter-title">Why Most Qualified People Still Struggle to Get Opportunities</h2>
+    </div>
+    <div class="chapter-body">
+      <p>Many people believe qualifications alone guarantee opportunities. In reality, visibility and positioning matter significantly. Having the right degree, certification, or experience is necessary — but it is rarely sufficient on its own.</p>
+      <h3>The Seven Core Gaps</h3>
+      <ol class="insight-list">
+        <li><span class="insight-num">01</span><div class="insight-content"><strong>Lack of Professional Positioning</strong><span>People fail to communicate their strengths, direction, and value clearly to the right audience.</span></div></li>
+        <li><span class="insight-num">02</span><div class="insight-content"><strong>Weak Digital Presence</strong><span>Recruiters often search candidates online before making contact. A missing or weak presence is a red flag.</span></div></li>
+        <li><span class="insight-num">03</span><div class="insight-content"><strong>Applying Without Strategy</strong><span>Sending applications everywhere without alignment wastes energy and produces poor results.</span></div></li>
+        <li><span class="insight-num">04</span><div class="insight-content"><strong>Poor Communication</strong><span>Strong communication increases confidence, professionalism, and employability across every role.</span></div></li>
+        <li><span class="insight-num">05</span><div class="insight-content"><strong>No Career Direction</strong><span>Many individuals move through applications without clarity on their target, industry, or professional goals.</span></div></li>
+        <li><span class="insight-num">06</span><div class="insight-content"><strong>Lack of Professional Proof</strong><span>Projects, achievements, portfolios, recommendations, and practical work are what employers trust.</span></div></li>
+        <li><span class="insight-num">07</span><div class="insight-content"><strong>Outdated Career Information</strong><span>The job market evolves quickly. Operating on old assumptions leads to consistently poor outcomes.</span></div></li>
+      </ol>
+      <p>Career intelligence helps close these gaps — not overnight, but systematically and durably.</p>
+    </div>
+  </section>
+
+  <!-- CH 4 -->
+  <section class="chapter" id="ch4">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Four</span>
+      <h2 class="chapter-title">Building a Global Standard Professional Identity</h2>
+    </div>
+    <div class="chapter-body">
+      <p>Professional identity is how people perceive you professionally. Whether you are a student, graduate, freelancer, or experienced professional, your identity influences which opportunities find their way to you.</p>
+      <h3>What a Strong Professional Identity Includes</h3>
+      <div class="principle-grid">
+        <div class="principle-card"><strong>Clear Professional Headline</strong><span>State who you are and what you do in one sharp, memorable sentence.</span></div>
+        <div class="principle-card"><strong>Professional Communication Style</strong><span>How you write, speak, and carry yourself in every professional interaction.</span></div>
+        <div class="principle-card"><strong>Consistent Online Presence</strong><span>LinkedIn, portfolio, and any public-facing profiles should tell a unified story.</span></div>
+        <div class="principle-card"><strong>Defined Skills & Strengths</strong><span>Know what you are genuinely good at and articulate it without hesitation.</span></div>
+        <div class="principle-card"><strong>Professional Portfolio</strong><span>Tangible proof of your capabilities that anyone can evaluate.</span></div>
+        <div class="principle-card"><strong>Credibility & Reliability</strong><span>Showing up consistently and delivering what you promise builds lasting trust.</span></div>
+      </div>
+      <h3>Four Questions You Must Answer Clearly</h3>
+      <ul class="checklist">
+        <li>What do you do — and what specific problems can you solve?</li>
+        <li>What industries align best with your strengths and experience?</li>
+        <li>What makes you different from others in your field?</li>
+        <li>Why should opportunities come to you rather than someone else?</li>
+      </ul>
+      <div class="pullquote"><p>"Clarity creates confidence. Confidence improves positioning. Positioning attracts opportunities."</p></div>
+    </div>
+  </section>
+
+  <!-- CH 5 -->
+  <section class="chapter" id="ch5">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Five</span>
+      <h2 class="chapter-title">CV &amp; Resume Positioning Strategy</h2>
+    </div>
+    <div class="chapter-body">
+      <p>Your CV is not just a document. It is a marketing tool. Employers spend very little time reviewing resumes, which means your CV must communicate value quickly, clearly, and professionally.</p>
+      <h3>Essential CV Principles</h3>
+      <div class="principle-grid">
+        <div class="principle-card"><strong>Keep It Clear</strong><span>Avoid unnecessary design overload. Readability beats decoration every time.</span></div>
+        <div class="principle-card"><strong>Focus on Value</strong><span>Show achievements and impact — not just duties and responsibilities.</span></div>
+        <div class="principle-card"><strong>Use Professional Language</strong><span>Avoid weak, vague, or passive expressions that dilute your credibility.</span></div>
+        <div class="principle-card"><strong>Tailor for Roles</strong><span>Customize where necessary. Generic CVs produce generic results.</span></div>
+        <div class="principle-card"><strong>Highlight Results</strong><span>Use measurable outcomes whenever possible to prove real impact.</span></div>
+        <div class="principle-card"><strong>Strategic Length</strong><span>Include only what adds value. Brevity signals confidence, not limitation.</span></div>
+      </div>
+
+      <div class="example-box">
+        <span class="ex-label">Language Example</span>
+        <div class="weak">"Worked in customer support."</div>
+        <div class="strong-ex">"Supported customer communication and resolved client concerns efficiently while maintaining a consistently positive client experience."</div>
+      </div>
+
+      <h3>Essential Sections Every CV Needs</h3>
+      <ul class="two-col-list">
+        <li>Professional Summary</li>
+        <li>Core Skills</li>
+        <li>Work Experience</li>
+        <li>Education</li>
+        <li>Certifications</li>
+        <li>Projects</li>
+        <li>Portfolio Links</li>
+        <li>Contact Information</li>
+      </ul>
+      <p>Your CV should position you professionally, not emotionally. Keep it focused on value and results.</p>
+    </div>
+  </section>
+
+  <!-- CH 6 -->
+  <section class="chapter" id="ch6">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Six</span>
+      <h2 class="chapter-title">LinkedIn Optimization for Modern Recruitment</h2>
+    </div>
+    <div class="chapter-body">
+      <p>LinkedIn has become one of the most important professional platforms globally. Many recruiters search LinkedIn before contacting candidates. A well-optimized profile is not optional — it is a core part of your professional infrastructure.</p>
+      <h3>Key Areas to Optimize</h3>
+      <ol class="insight-list">
+        <li><span class="insight-num">01</span><div class="insight-content"><strong>Professional Headline</strong><span>Clearly state what you do. This appears everywhere and is often the first thing recruiters read.</span></div></li>
+        <li><span class="insight-num">02</span><div class="insight-content"><strong>About Section</strong><span>Communicate your strengths, value, and professional direction in a compelling narrative form.</span></div></li>
+        <li><span class="insight-num">03</span><div class="insight-content"><strong>Profile Photo</strong><span>Use a clean, professional image. Your photo is your first visual impression.</span></div></li>
+        <li><span class="insight-num">04</span><div class="insight-content"><strong>Skills Section</strong><span>Add relevant and accurate skills that match what your target roles require.</span></div></li>
+        <li><span class="insight-num">05</span><div class="insight-content"><strong>Experience Section</strong><span>Focus on contributions and results, not just a list of job duties.</span></div></li>
+        <li><span class="insight-num">06</span><div class="insight-content"><strong>Featured Section</strong><span>Show projects, portfolios, certifications, or achievements that prove your credibility.</span></div></li>
+      </ol>
+      <div class="callout"><p><strong>Important Principle:</strong> Do not use LinkedIn only when desperate for jobs. Build consistently. Visibility compounds over time — a profile built slowly is worth far more than a profile rushed in a crisis.</p></div>
+    </div>
+  </section>
+
+  <!-- CH 7 -->
+  <section class="chapter" id="ch7">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Seven</span>
+      <h2 class="chapter-title">Understanding Remote Jobs &amp; Global Opportunities</h2>
+    </div>
+    <div class="chapter-body">
+      <p>Remote work has expanded global opportunities in ways that were unimaginable a decade ago. Companies now hire talent across different countries, time zones, and backgrounds. However, remote opportunities require professionalism, strong communication, digital collaboration skills, and disciplined self-management.</p>
+      <h3>What Remote Employers Look For</h3>
+      <ul class="two-col-list">
+        <li>Communication skills</li>
+        <li>Reliability</li>
+        <li>Time management</li>
+        <li>Technical competence</li>
+        <li>Professional behavior</li>
+        <li>Problem-solving ability</li>
+        <li>Adaptability</li>
+        <li>Self-direction</li>
+      </ul>
+      <h3>Common Remote Job Categories</h3>
+      <div class="tag-cloud">
+        <span class="tag">Customer Support</span>
+        <span class="tag">Design</span>
+        <span class="tag">Marketing</span>
+        <span class="tag">Software Development</span>
+        <span class="tag">Virtual Assistance</span>
+        <span class="tag">Writing</span>
+        <span class="tag">Project Management</span>
+        <span class="tag">Data Analysis</span>
+        <span class="tag">Consulting</span>
+        <span class="tag">Sales</span>
+      </div>
+      <div class="callout"><p>Remote work is not magic. It still requires genuine value, consistency, and continuous skill development. The distance changes the location — not the standard.</p></div>
+    </div>
+  </section>
+
+  <!-- CH 8 -->
+  <section class="chapter" id="ch8">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Eight</span>
+      <h2 class="chapter-title">Skills That Increase Employability in Today's Market</h2>
+    </div>
+    <div class="chapter-body">
+      <p>The future belongs to adaptable individuals. Skills that were niche five years ago are now baseline expectations. The professionals who consistently attract opportunities are those who invest in both timeless soft skills and relevant technical capabilities.</p>
+      <h3>High-Value Professional Skills</h3>
+      <div class="principle-grid">
+        <div class="principle-card"><strong>Communication</strong><span>Strong communication influences every professional opportunity you encounter.</span></div>
+        <div class="principle-card"><strong>Digital Literacy</strong><span>Basic technology understanding is now essential in nearly every field.</span></div>
+        <div class="principle-card"><strong>Problem Solving</strong><span>Companies pay for people who identify and resolve real problems.</span></div>
+        <div class="principle-card"><strong>Critical Thinking</strong><span>Good judgment and clear reasoning create trust and career advancement.</span></div>
+        <div class="principle-card"><strong>Adaptability</strong><span>Industries evolve constantly. Those who adapt thrive; those who resist fall behind.</span></div>
+        <div class="principle-card"><strong>Personal Branding</strong><span>Visibility influences which opportunities reach you before you even apply.</span></div>
+      </div>
+      <h3>Technical Skills by Industry</h3>
+      <div class="tag-cloud">
+        <span class="tag">Design</span>
+        <span class="tag">Coding</span>
+        <span class="tag">Digital Marketing</span>
+        <span class="tag">Data Analysis</span>
+        <span class="tag">AI Tools</span>
+        <span class="tag">Project Management</span>
+        <span class="tag">Business Operations</span>
+        <span class="tag">Professional Writing</span>
+      </div>
+      <p>Never stop learning. The most dangerous career position is believing you already know enough.</p>
+    </div>
+  </section>
+
+  <!-- CH 9 -->
+  <section class="chapter" id="ch9">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Nine</span>
+      <h2 class="chapter-title">Building Professional Proof &amp; Credibility</h2>
+    </div>
+    <div class="chapter-body">
+      <p>Many people say they are skilled. Few can prove it. Professional proof increases trust — and trust is what moves hiring decisions. In a market full of claims, evidence stands apart.</p>
+      <h3>Forms of Professional Proof</h3>
+      <ul class="two-col-list">
+        <li>Portfolio projects</li>
+        <li>Testimonials</li>
+        <li>Recommendations</li>
+        <li>Certifications</li>
+        <li>Case studies</li>
+        <li>Volunteer experience</li>
+        <li>Personal projects</li>
+        <li>Published content</li>
+        <li>Internship experience</li>
+        <li>Open-source contributions</li>
+      </ul>
+      <div class="pullquote"><p>"Start where you are. Small proof grows into bigger credibility. Consistency creates trust."</p></div>
+      <p>You do not need years of experience to start building proof. A personal project completed well, a thoughtful case study, or a single genuine testimonial all count. The discipline is in starting — and not stopping.</p>
+    </div>
+  </section>
+
+  <!-- CH 10 -->
+  <section class="chapter" id="ch10">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Ten</span>
+      <h2 class="chapter-title">Networking Without Looking Desperate</h2>
+    </div>
+    <div class="chapter-body">
+      <p>Networking is relationship building — not begging. Many opportunities come through relationships. The problem is that most people network transactionally, only reaching out when they need something, which makes every interaction feel calculated and uncomfortable.</p>
+      <h3>Smart Networking Principles</h3>
+      <ol class="insight-list">
+        <li><span class="insight-num">01</span><div class="insight-content"><strong>Provide Value First</strong><span>Do not only ask for favors. Share useful information, offer assistance, celebrate others' wins.</span></div></li>
+        <li><span class="insight-num">02</span><div class="insight-content"><strong>Engage Professionally</strong><span>Comment thoughtfully on posts. Add perspective — not empty validation.</span></div></li>
+        <li><span class="insight-num">03</span><div class="insight-content"><strong>Build Genuine Connections</strong><span>People trust consistency. Show up repeatedly in relevant spaces without an agenda.</span></div></li>
+        <li><span class="insight-num">04</span><div class="insight-content"><strong>Respect People's Time</strong><span>Communicate clearly, get to the point, and make any request easy to respond to.</span></div></li>
+        <li><span class="insight-num">05</span><div class="insight-content"><strong>Follow Up Professionally</strong><span>Professional persistence signals serious intent. A thoughtful follow-up rarely goes unnoticed.</span></div></li>
+      </ol>
+      <div class="callout"><p>Networking becomes dramatically easier when your positioning is already strong. Build your brand first, then your network compounds naturally.</p></div>
+    </div>
+  </section>
+
+  <!-- CH 11 -->
+  <section class="chapter" id="ch11">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Eleven</span>
+      <h2 class="chapter-title">How to Apply for Jobs Strategically</h2>
+    </div>
+    <div class="chapter-body">
+      <p>Applying for jobs randomly creates frustration, drains energy, and rarely produces results. A strategic approach — even a simple one — dramatically improves your outcomes and your confidence throughout the process.</p>
+      <h3>The Strategic Application Process</h3>
+      <div class="principle-grid">
+        <div class="principle-card"><strong>Apply to Relevant Roles</strong><span>Focus on alignment between your skills, experience, and what the role actually requires.</span></div>
+        <div class="principle-card"><strong>Customize Applications</strong><span>Tailor your CV and cover letter for each role. Generic applications produce generic results.</span></div>
+        <div class="principle-card"><strong>Research Companies</strong><span>Understand their values, culture, and real needs before applying or interviewing.</span></div>
+        <div class="principle-card"><strong>Track Applications</strong><span>Stay organized. Know what you applied for, when, and what the next step should be.</span></div>
+        <div class="principle-card"><strong>Improve Continuously</strong><span>Learn from every rejection. Each one teaches you something the next application can benefit from.</span></div>
+        <div class="principle-card"><strong>Follow Up</strong><span>A professional follow-up after applying or interviewing demonstrates initiative and genuine interest.</span></div>
+      </div>
+      <div class="callout"><p><strong>Important Reality:</strong> Rejection is part of the process. Do not build your identity around it. Use feedback for growth and keep moving forward with clarity.</p></div>
+    </div>
+  </section>
+
+  <!-- CH 12 -->
+  <section class="chapter" id="ch12">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Twelve</span>
+      <h2 class="chapter-title">Interview Intelligence &amp; Communication Mastery</h2>
+    </div>
+    <div class="chapter-body">
+      <p>Interviews evaluate far more than knowledge. They assess confidence, clarity, emotional intelligence, communication ability, and how you carry yourself under pressure. Two candidates with equal qualifications will produce very different interview outcomes based on communication alone.</p>
+      <h3>Interview Preparation Framework</h3>
+      <ul class="checklist">
+        <li>Research the company thoroughly — their mission, products, challenges, and recent news</li>
+        <li>Understand the role requirements and match your examples to them</li>
+        <li>Practice communicating your strengths clearly and without rambling</li>
+        <li>Prepare specific examples that demonstrate impact and problem-solving</li>
+        <li>Dress appropriately for the company culture</li>
+        <li>Arrive fully prepared — technically, mentally, and professionally</li>
+      </ul>
+      <h3>Communication Tips for Interviews</h3>
+      <ul class="checklist">
+        <li>Speak clearly and at a pace that allows genuine comprehension</li>
+        <li>Avoid unnecessary filler words and verbal pressure habits</li>
+        <li>Be honest — authenticity builds rapport faster than rehearsed perfection</li>
+        <li>Stay professional even when the conversation becomes casual</li>
+        <li>Show confidence without arrogance — let your evidence do the heavy lifting</li>
+      </ul>
+      <div class="example-box">
+        <span class="ex-label">Common Mistake</span>
+        <div class="weak">Trying to impress the interviewer instead of communicating genuine value.</div>
+        <div class="strong-ex">Demonstrate real impact through clear, specific, honest examples that align with what the role actually needs.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CH 13 -->
+  <section class="chapter" id="ch13">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Thirteen</span>
+      <h2 class="chapter-title">Personal Branding &amp; Digital Presence</h2>
+    </div>
+    <div class="chapter-body">
+      <p>Whether intentionally or not, everyone has a personal brand. Your online presence communicates something about who you are professionally. The only question is whether you are controlling that narrative or leaving it to chance.</p>
+      <h3>What Strong Personal Branding Looks Like</h3>
+      <div class="principle-grid">
+        <div class="principle-card"><strong>Professional Consistency</strong><span>Your voice, visual style, and positioning should feel unified across platforms.</span></div>
+        <div class="principle-card"><strong>Clear Communication</strong><span>Write and speak in a way that is direct, valuable, and easy to understand.</span></div>
+        <div class="principle-card"><strong>Valuable Content</strong><span>Share insights, lessons, and knowledge that serve your target audience genuinely.</span></div>
+        <div class="principle-card"><strong>Industry Relevance</strong><span>Stay visible in conversations that matter to your field and your goals.</span></div>
+        <div class="principle-card"><strong>Authenticity</strong><span>Real perspectives build real trust. People can sense performance from a distance.</span></div>
+        <div class="principle-card"><strong>Professional Appearance</strong><span>Photos, bios, and design should reflect the standard you want to be held to.</span></div>
+      </div>
+      <div class="pullquote"><p>"People trust visible professionalism. Build a digital presence that actively supports your goals."</p></div>
+    </div>
+  </section>
+
+  <!-- CH 14 -->
+  <section class="chapter" id="ch14">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Fourteen</span>
+      <h2 class="chapter-title">Freelancing, Remote Work &amp; Career Expansion</h2>
+    </div>
+    <div class="chapter-body">
+      <p>Freelancing allows professionals to work independently while serving clients globally. It has created a new class of income-generating professionals who are no longer dependent on geography, office politics, or a single employer. However, it requires discipline, self-direction, and genuine professionalism.</p>
+      <h3>What Freelancing Requires</h3>
+      <ul class="two-col-list">
+        <li>Proven skill</li>
+        <li>Clear communication</li>
+        <li>Reliability</li>
+        <li>Client management</li>
+        <li>Consistency</li>
+        <li>Professionalism</li>
+        <li>Portfolio evidence</li>
+        <li>Pricing confidence</li>
+      </ul>
+      <h3>Where to Find Freelance Opportunities</h3>
+      <div class="tag-cloud">
+        <span class="tag">Upwork</span>
+        <span class="tag">Fiverr</span>
+        <span class="tag">Freelancer</span>
+        <span class="tag">LinkedIn</span>
+        <span class="tag">Direct Outreach</span>
+        <span class="tag">Toptal</span>
+        <span class="tag">Professional Communities</span>
+      </div>
+      <div class="callout"><p><strong>Important Reality:</strong> Freelancing is still business. Clients pay for value and trust — not effort alone. Build both deliberately from day one.</p></div>
+    </div>
+  </section>
+
+  <!-- CH 15 -->
+  <section class="chapter" id="ch15">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Fifteen</span>
+      <h2 class="chapter-title">Common Career Mistakes That Delay Growth</h2>
+    </div>
+    <div class="chapter-body">
+      <p>Most career delays are not caused by bad luck or a lack of talent. They are caused by identifiable, avoidable patterns. Recognizing them is the first step to changing them.</p>
+      <ol class="insight-list">
+        <li><span class="insight-num">01</span><div class="insight-content"><strong>Waiting for Perfect Conditions</strong><span>There are no perfect conditions. Start where you are with what you have, and improve as you go.</span></div></li>
+        <li><span class="insight-num">02</span><div class="insight-content"><strong>Ignoring Professional Branding</strong><span>Visibility matters. Invisibility is not humility — it is a career disadvantage.</span></div></li>
+        <li><span class="insight-num">03</span><div class="insight-content"><strong>Depending Only on Certificates</strong><span>Practical proof, portfolio work, and demonstrated results matter just as much.</span></div></li>
+        <li><span class="insight-num">04</span><div class="insight-content"><strong>Lack of Consistency</strong><span>Growth takes time. Quitting before the compound effect kicks in is the most common failure.</span></div></li>
+        <li><span class="insight-num">05</span><div class="insight-content"><strong>Following Empty Hype</strong><span>Not all career advice is useful. Learn to distinguish intelligent strategy from noise.</span></div></li>
+        <li><span class="insight-num">06</span><div class="insight-content"><strong>Refusing to Keep Learning</strong><span>Adaptability is not optional. The market will not slow down to wait for you.</span></div></li>
+        <li><span class="insight-num">07</span><div class="insight-content"><strong>Poor Communication Habits</strong><span>Communication affects every professional interaction, from applications to promotions.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- CH 16 -->
+  <section class="chapter" id="ch16">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Sixteen</span>
+      <h2 class="chapter-title">Building Long-Term Career Stability</h2>
+    </div>
+    <div class="chapter-body">
+      <p>Career stability comes from growth, adaptability, and strategic positioning — not from staying in one job for years. The professionals who are genuinely stable are those who remain consistently valuable and consistently visible.</p>
+      <h3>Long-Term Career Principles</h3>
+      <ul class="checklist">
+        <li>Keep learning — invest in your own skills as seriously as any employer would</li>
+        <li>Build meaningful professional relationships over time</li>
+        <li>Stay visible professionally, even between job searches</li>
+        <li>Continue improving your communication in every context</li>
+        <li>Develop skills that carry value across companies and industries</li>
+        <li>Protect your professional reputation — it outlasts every role</li>
+        <li>Build multiple income streams and opportunity channels</li>
+      </ul>
+      <div class="pullquote"><p>"The goal is not only getting jobs. The goal is becoming opportunity-ready, consistently."</p></div>
+    </div>
+  </section>
+
+  <!-- CH 17 -->
+  <section class="chapter" id="ch17">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Seventeen</span>
+      <h2 class="chapter-title">Career Growth Mindset &amp; Consistency</h2>
+    </div>
+    <div class="chapter-body">
+      <p>Success rarely happens instantly. Many people quit too early — just before the compounding effect of consistent effort begins to show real results. Professional growth often happens gradually, then suddenly. The patience to stay the course is itself a skill.</p>
+      <h3>Mindset Principles That Drive Career Growth</h3>
+      <div class="principle-grid">
+        <div class="principle-card"><strong>Stay Consistent</strong><span>Small actions compound over weeks and months into significant professional momentum.</span></div>
+        <div class="principle-card"><strong>Focus on Improvement</strong><span>Ask not whether you succeeded today, but whether you are better than last month.</span></div>
+        <div class="principle-card"><strong>Avoid Comparison</strong><span>Everyone's journey differs in timeline, context, and starting point. Run your race.</span></div>
+        <div class="principle-card"><strong>Learn from Experience</strong><span>Failure can teach more than success. Extract the lesson and keep building.</span></div>
+        <div class="principle-card"><strong>Build Professional Discipline</strong><span>Discipline creates predictable, sustained progress where motivation alone falls short.</span></div>
+        <div class="principle-card"><strong>Protect Your Energy</strong><span>Invest time and focus into things that compound: skills, visibility, relationships.</span></div>
+      </div>
+      <div class="callout"><p>Career growth is not luck alone. Positioning, effort, consistency, learning, and adaptability all contribute — and all are within your control.</p></div>
+    </div>
+  </section>
+
+  <!-- CH 18 -->
+  <section class="chapter" id="ch18">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Eighteen</span>
+      <h2 class="chapter-title">Final Words</h2>
+    </div>
+    <div class="chapter-body">
+      <p>The modern world rewards individuals who position intentionally. Opportunities rarely come only from wishing. They come from preparation, visibility, credibility, clear communication, and continuous improvement.</p>
+      <p>Whether you are a student preparing for opportunities, a fresh graduate seeking direction, a professional looking for growth, someone transitioning into global opportunities, or someone building toward financial independence through remote or freelance work — the principles in this guide apply.</p>
+
+      <div class="pullquote"><p>"This ebook was created to simplify career intelligence and modern recruitment understanding — not to sell unrealistic promises, but to help you become more informed, strategic, and professionally positioned."</p></div>
+
+      <p>Start small. Build proof. Grow consistently. Professional positioning changes possibilities.</p>
+    </div>
+  </section>
+
+  <!-- BONUS -->
+  <section id="bonus">
+    <span class="section-eyebrow">Bonus Section</span>
+    <h2 class="section-title">Daily Career Growth Checklist</h2>
+    <p style="font-size:15px;color:var(--muted);margin-bottom:32px;line-height:1.75;">Use this checklist regularly to ensure you are building momentum across every dimension of your professional growth. Small daily actions compound into significant career results over weeks and months.</p>
+    <ul class="checklist">
+      <li>Improve one professional skill — even if only for 20 minutes</li>
+      <li>Apply strategically to at least one aligned opportunity</li>
+      <li>Update or review your LinkedIn profile for clarity and completeness</li>
+      <li>Build or improve a piece of your professional portfolio</li>
+      <li>Learn one relevant industry trend or development</li>
+      <li>Practice communication — writing, speaking, or structuring your thinking</li>
+      <li>Network professionally by engaging with someone genuinely valuable to you</li>
+      <li>Create or update one piece of visible professional proof</li>
+      <li>Stay consistent — show up even when motivation is low</li>
+      <li>Track your progress weekly and celebrate any measurable improvement</li>
+    </ul>
+  </section>
+
+  <!-- CLOSING -->
+  <section id="closing">
+    <span class="close-icon">◆</span>
+    <h2>Keep Building. Keep Learning.<br>Keep Positioning Intelligently.</h2>
+    <p>Career growth is a journey. The individuals who grow sustainably are those who understand systems, remain adaptable, continue learning, and position professionally over time.</p>
+    <p>Your current position does not have to be your final position. With clarity, strategy, learning, consistency, and action, growth becomes more possible — every single day.</p>
+    <span class="close-badge">© Career Intelligence Suite · All Rights Reserved</span>
+  </section>
+
+</main>
+
+<script>
+  const toggle = document.getElementById('nav-toggle');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+
+  function openSidebar() {
+    sidebar.classList.add('open');
+    overlay.classList.add('visible');
+    toggle.classList.add('open');
+  }
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('visible');
+    toggle.classList.remove('open');
+  }
+
+  toggle.addEventListener('click', () => {
+    sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+  });
+  overlay.addEventListener('click', closeSidebar);
+
+  // Close sidebar on link click (mobile)
+  sidebar.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      if (window.innerWidth < 900) closeSidebar();
+    });
+  });
+
+  // Active link on scroll
+  const sections = document.querySelectorAll('[id]');
+  const navLinks = sidebar.querySelectorAll('nav a');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { threshold: 0.25 });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
